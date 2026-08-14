@@ -1,0 +1,10 @@
+{
+  "name": "ch08-use-cases",
+  "private": true,
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "express": "^4.21.0",
+    "ioredis": "^5.4.1",
+    "uuid": "^10.0.0"
+  }
+}

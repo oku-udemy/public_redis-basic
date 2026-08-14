@@ -1,0 +1,92 @@
+services:
+  redis:
+    image: redis:8
+    ports:
+      - "6379:6379"
+
+  # ---- セッション管理 (Slide 5) ----
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./session/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - web1
+      - web2
+    profiles:
+      - session
+
+  web1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/session
+    command: ["node", "app.js"]
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+    profiles:
+      - session
+
+  web2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/session
+    command: ["node", "app.js"]
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+    profiles:
+      - session
+
+  # ---- レートリミッティング (Slide 12) ----
+  rate-limiter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/rate-limiter
+    command: ["node", "app.js"]
+    ports:
+      - "3001:3000"
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+    profiles:
+      - rate-limiter
+
+  # ---- ランキング (Slide 16) ----
+  ranking:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/ranking
+    command: ["node", "app.js"]
+    ports:
+      - "3002:3000"
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+    profiles:
+      - ranking
+
+  # ---- 分散ロック (Slide 23) ----
+  distributed-lock:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/distributed-lock
+    command: ["node", "app.js"]
+    ports:
+      - "3003:3000"
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+    profiles:
+      - distributed-lock

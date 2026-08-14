@@ -1,0 +1,9 @@
+{
+  "name": "ch07-cache-design-patterns",
+  "private": true,
+  "dependencies": {
+    "express": "^4.21.0",
+    "ioredis": "^5.4.1",
+    "pg": "^8.13.0"
+  }
+}

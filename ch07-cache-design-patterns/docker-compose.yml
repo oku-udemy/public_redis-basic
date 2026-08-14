@@ -1,0 +1,85 @@
+services:
+  redis:
+    image: redis:8
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: demo
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # ---- Cache-Aside パターン (Slide 6) ----
+  cache-aside:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/cache-aside
+    command: ["node", "app.js"]
+    ports:
+      - "3001:3000"
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://demo:demo@postgres:5432/demo
+    depends_on:
+      - redis
+      - postgres
+    profiles:
+      - cache-aside
+
+  # ---- Write-Through パターン (Slide 13) ----
+  write-through:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/write-through
+    command: ["node", "app.js"]
+    ports:
+      - "3002:3000"
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://demo:demo@postgres:5432/demo
+    depends_on:
+      - redis
+      - postgres
+    profiles:
+      - write-through
+
+  # ---- Write-Behind パターン (Slide 14) ----
+  write-behind:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/write-behind
+    command: ["node", "app.js"]
+    ports:
+      - "3003:3000"
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://demo:demo@postgres:5432/demo
+    depends_on:
+      - redis
+      - postgres
+    profiles:
+      - write-behind
+
+  write-behind-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/write-behind
+    command: ["node", "worker.js"]
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://demo:demo@postgres:5432/demo
+    depends_on:
+      - redis
+      - postgres
+    profiles:
+      - write-behind
